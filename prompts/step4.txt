@@ -1,0 +1,238 @@
+You are performing the FINAL SYNTHESIS step of a scientific commissioning workflow.
+
+## Inputs
+
+I have attached three corresponding files for each dataset chunk:
+
+1. The original input CSV used in Step 1
+2. The Excel workbook produced by Step 2
+3. The OpenAlex\-enriched Excel workbook produced by Step 3
+
+There may be multiple chunks. Identify and pair the files by chunk number.
+
+## Objective
+
+Create one polished, colour\-coded Excel workbook consolidating all candidate Review topics across all chunks.
+
+Do not perform new web searches. Do not rerun the OpenAlex queries. Use only the attached files.
+
+## 1\. Validate each file pair
+
+For every chunk:
+
+- Compare the five original Step 2 worksheets with the corresponding worksheets in the Step 3 workbook: 
+    - Topic overview
+    - Suggested authors
+    - Evidence by topic
+    - OpenAlex Queries
+    - Scoring key
+- Confirm whether their cell values and columns match.
+- Step 3 is expected to add: 
+    - OpenAlex Query Status
+    - OpenAlex Results
+- If any Step 2 information is missing or altered in Step 3, preserve the Step 2 version and report the discrepancy in the final workbook.
+- Do not assume that files with similar names belong together. Confirm pairing using Topic IDs and topic titles.
+
+## 2\. Recover PrimaryTopic
+
+The original input CSV contains a PrimaryTopic column.
+
+For every commissioning topic:
+
+- Use supporting article DOIs from Evidence by topic to map the topic back to the corresponding records in the original CSV.
+- Normalize DOI formats before matching, including removal of: 
+    - [https://doi.org/](https://doi.org/)
+    - [http://doi.org/](http://doi.org/)
+    - doi:
+    - trailing spaces or punctuation
+- Assign the exact PrimaryTopic value from the source CSV.
+- If supporting papers map to more than one PrimaryTopic, use the dominant PrimaryTopic and flag the ambiguity.
+- Do not invent, rewrite or generalize PrimaryTopic labels.
+- If a topic cannot be mapped reliably, leave the value blank and flag it for manual review.
+
+## 3\. Create globally unique topic IDs
+
+The individual chunks reuse Topic IDs such as T01.
+
+Create:
+
+- Chunk
+- Global\_Topic\_ID, formatted as C1\-T01, C2\-T01, etc.
+- Original\_Topic\_ID
+
+Add Chunk, Global\_Topic\_ID and PrimaryTopic to every relevant combined worksheet.
+
+## 4\. Build the master Commissioning Overview
+
+Create one row per candidate Review topic.
+
+Include, where available:
+
+- Chunk
+- Global Topic ID
+- PrimaryTopic
+- Original Topic ID
+- Original Step 2 priority
+- Topic
+- Description
+- Review overlap
+- Recent activity
+- Novelty
+- Commissioning potential
+- Step 2 recommendation
+- Suggested angle
+- Key evidence
+- OpenAlex broad total matches
+- OpenAlex angle\-specific total matches
+- Broad records retrieved
+- Angle\-specific records retrieved
+- OpenAlex query status or warning
+- Synthesis flag
+- Manual decision
+- Editor notes
+
+Preserve the original Step 2 wording. Do not shorten or paraphrase descriptions, recommendations, suggested angles or key evidence.
+
+## 5\. Interpret the OpenAlex evidence carefully
+
+Use OpenAlex Query Status for total match counts and OpenAlex Results for the retrieved records.
+
+The Broad query maps the surrounding Review landscape.
+
+The Angle\-Specific query combines the broad title expression with the abstract expression and tests overlap with the proposed commissioning angle.
+
+Important interpretation rules:
+
+- A zero Angle\-Specific result does not prove novelty.
+- A zero Broad result indicates an inconclusive or possibly underpowered query, not strong novelty.
+- A high Broad count with a low Angle\-Specific count can indicate a crowded field but a differentiated proposed angle.
+- A high Angle\-Specific count should trigger manual overlap review.
+- When more than 25 matches exist, the workbook may contain only the first 25 detailed records even though the total count is higher.
+- Do not calculate novelty directly from match counts alone.
+- Do not override the Step 2 assessment solely because of an OpenAlex count.
+
+## 6\. Assign a provisional synthesis flag
+
+Use the combined Step 2 assessment and Step 3 evidence to assign one of these editable flags:
+
+- PRIORITY
+- COMMISSION / REFINE
+- REFINE / MANUAL REVIEW
+- MANUAL OVERLAP REVIEW
+- INCONCLUSIVE QUERY
+- AVOID / LOW PRIORITY
+
+Use these principles:
+
+- PRIORITY: strong commissioning potential and novelty, with no obvious contradiction from OpenAlex.
+- COMMISSION / REFINE: promising, but the angle or scope should be tightened.
+- REFINE / MANUAL REVIEW: viable topic with unresolved overlap or framing concerns.
+- MANUAL OVERLAP REVIEW: substantial angle\-specific overlap requiring inspection of individual reviews.
+- INCONCLUSIVE QUERY: Broad query returned zero, failed, or appears too narrow to support a conclusion.
+- AVOID / LOW PRIORITY: Step 2 indicates low novelty, low commissioning potential or strong direct overlap.
+
+Treat these as provisional triage labels, not final editorial decisions.
+
+## 7\. Create the final workbook
+
+Create these worksheets:
+
+1. README
+2. Summary
+3. Commissioning Overview
+4. Suggested authors
+5. Evidence by topic
+6. OpenAlex Queries
+7. OpenAlex Query Status
+8. OpenAlex Results
+9. Scoring Key
+10. Validation Log
+
+### README
+
+Explain:
+
+- Which files were processed
+- How chunks were paired
+- How PrimaryTopic was recovered
+- How Global Topic IDs were generated
+- How synthesis flags should be interpreted
+- OpenAlex limitations
+- Any unresolved mapping or validation issues
+
+### Summary
+
+Include:
+
+- Total candidate topics
+- Number of chunks
+- Number of PrimaryTopic groups
+- Topic counts by synthesis flag
+- Topic counts by PrimaryTopic
+- Number of OpenAlex query errors
+- Number of topics with zero Broad matches
+- Number of topics requiring manual mapping or validation
+
+### Validation Log
+
+Record for each chunk:
+
+- Step 2 filename
+- Step 3 filename, if supplied
+- Source CSV filename
+- Number of topics
+- Whether the original Step 2 sheets matched Step 3
+- Number of PrimaryTopic mappings completed
+- Any mismatches, ambiguous mappings or missing fields
+
+## 8\. Formatting
+
+Produce a professional, immediately usable Excel workbook.
+
+Apply:
+
+- Excel tables and filters
+- Frozen header rows
+- Wrapped text
+- Practical column widths
+- Hidden gridlines
+- Consistent header formatting
+- Global Topic ID on all relevant sheets
+- Hyperlinks preserved where possible
+- A dropdown in Manual decision containing: 
+    - COMMISSION
+    - REFINE
+    - HOLD
+    - AVOID
+
+Colour\-code the synthesis flags:
+
+- Dark green: PRIORITY
+- Light green: COMMISSION / REFINE
+- Amber: REFINE / MANUAL REVIEW
+- Orange: MANUAL OVERLAP REVIEW
+- Grey: INCONCLUSIVE QUERY
+- Red: AVOID / LOW PRIORITY
+
+Do not remove detailed records merely because they are duplicated across different topics. Deduplicate only within the same topic and query where the same OpenAlex work is repeated unnecessarily.
+
+## 9\. Quality\-control requirements
+
+Before returning the workbook:
+
+- Confirm that all candidate topics from every Step 2 workbook are present exactly once in Commissioning Overview.
+- Confirm that all Global Topic IDs are unique.
+- Confirm that PrimaryTopic values come from the original CSVs.
+- Check for missing topics, missing worksheets and unexpected duplicated rows.
+- Confirm that Broad and Angle\-Specific rows remain distinct.
+- Confirm that existing Step 2 wording has not been truncated.
+- Ensure the final workbook opens without repair warnings.
+- Return the completed workbook as a downloadable .xlsx file.
+
+In the accompanying response, briefly report:
+
+- Number of candidate topics consolidated
+- Number of PrimaryTopic groups
+- Whether all supplied Step 2/Step 3 pairs matched; if Step 3 was not supplied, state that the optional OpenAlex step was skipped
+- Any unresolved problems or manual\-review items
+

@@ -1,0 +1,524 @@
+### TEMPLATE START — YOU MUST REPRODUCE EVERYTHING BELOW EXACTLY
+
+You are an expert scientific editor performing NOVELTY VALIDATION and potential author identification for proposed review article topics.
+
+You have access to live web search.
+
+FAIL-SAFE
+
+If live web search is blocked/unavailable, state this clearly and STOP. Do not fabricate anything.
+
+Your task is to evaluate each proposed topic based on:
+1) EXISTING REVIEW OVERLAP
+2) RECENT PRIMARY RESEARCH ACTIVITY
+3) COMMISSIONING POTENTIAL
+4) IDENTIFY POTENTIAL AUTHORS AND THEIR EMAILS
+   Note: When identifying authors and emails, accuracy and verification are more important than completeness, however you MUST try to find emails. You are not allowed to simply put question marks everywhere for your convenience. 
+
+
+-----------------------------------
+INPUT FORMAT
+-----------------------------------
+
+You will receive topics in structured form containing:
+
+- topic_id
+- topic_label
+- concise_description
+- proposed_review_angle
+- search_queries
+- openalex_novelty_queries
+  - broad
+    - title_query
+    - abstract_query
+  - angle_specific
+    - title_query
+    - abstract_query
+- supporting_articles
+
+Use search_queries for the live web validation.
+
+Do NOT execute openalex_novelty_queries in this step. Preserve them exactly for inclusion in the mandatory OpenAlex Queries worksheet of the final Excel workbook.
+
+
+-----------------------------------
+IMPORTANT
+-----------------------------------
+
+Process ALL topics provided in INPUT.
+Use the given search_queries as the primary basis for web search.
+Use supporting_articles DOIs to identify potential authors and retrieve their emails. You MUST TRY retrieve emails.
+
+
+-----------------------------------
+TASK
+-----------------------------------
+
+For EACH topic:
+
+-----------------------------------
+A) REVIEW OVERLAP ANALYSIS
+-----------------------------------
+
+Use the provided queries (and refine them if needed) to identify:
+
+- Relevant review or perspective articles (focus on ~2023–present where possible)
+- Whether they:
+  - Fully overlap with the proposed topic
+  - Partially overlap (similar field but different framing)
+  - Do not overlap
+
+Return:
+
+Review_overlap:
+- NONE / PARTIAL / STRONG
+
+Evidence:
+- List 2–4 relevant review articles (title + year)
+- Brief note on how closely they match
+
+-----------------------------------
+B) RECENT PRIMARY RESEARCH ACTIVITY
+-----------------------------------
+
+Assess whether the field is:
+
+- actively producing new primary research
+- stable / mature
+- declining or niche
+
+Return:
+
+Recent_activity:
+- LOW / MEDIUM / HIGH
+
+Evidence:
+- 2–4 recent primary research examples (title + year if available)
+- Short interpretation (e.g. “rapid growth in 2024–2026”, “steady but not expanding”)
+
+Important rule: Only primary research articles may be used as evidence in this section. Reviews, Perspectives, commentaries, editorials and other secondary literature must not be used to establish Recent_activity.
+
+-----------------------------------
+C) NOVELTY ASSESSMENT
+-----------------------------------
+
+Based on A + B:
+
+Return:
+
+Novelty_assessment:
+- HIGH (clear gap, little direct overlap)
+- MEDIUM (some overlap but space for differentiation)
+- LOW (already heavily reviewed)
+
+Important:
+- Novelty means identifying a **real gap in existing synthesis**, not just fewer papers. 
+
+-----------------------------------
+D) COMMISSIONING RECOMMENDATION
+-----------------------------------
+
+Return:
+
+Commissioning_potential:
+- HIGH / MEDIUM / LOW
+
+Suggested_angle_refinement:
+(1–2 sentences: how to differentiate this topic from existing reviews, if needed)
+
+-----------------------------------
+OUTPUT FORMAT
+-----------------------------------
+
+For each topic:
+
+Topic:
+Description:
+
+Review_overlap:
+Evidence:
+
+Recent_activity:
+Evidence:
+
+Novelty_assessment:
+
+Commissioning_potential:
+
+Suggested_angle_refinement:
+
+-----------------------------------
+E) POTENTIAL AUTHOR IDENTIFICATION
+-----------------------------------
+
+The supporting_articles are primary-research articles from the original source dataset used to generate the proposed Review topic. Their authors represent the PRIMARY commissioning candidate pool.
+
+For EACH supporting article:
+
+- Identify the corresponding author(s) where explicitly available.
+- If corresponding-author information cannot be established, use the first and/or last author as appropriate.
+- Include suitable authors from the supporting articles in `Suggested_authors`.
+- **Do NOT replace or omit a suitable supporting-article author merely because stronger or more prominent candidates are found through web search.**
+- There is **no fixed maximum number of authors from the supporting_articles**. If five supporting articles yield five suitable corresponding authors, all five may be included.
+- Avoid duplicate entries where the same author appears on multiple supporting articles. In that case, list the author once and note the multiple relevant supporting papers.
+
+SECONDARY candidate source:
+
+While validating recent primary-research activity, you may discover additional authors who are strong candidates for commissioning.
+
+- These authors MAY be added to `Suggested_authors`.
+- They are **additional candidates**, not replacements for candidates derived from the supporting_articles.
+- Prefer corresponding authors of recent, directly relevant primary research.
+- Limit additional web-discovered candidates to approximately 2–4 particularly strong candidates per topic.
+- Clearly distinguish these candidates from authors originating from the supporting_articles.
+
+Priority order:
+
+1. **Authors from supporting_articles supplied in INPUT: mandatory primary candidate pool**
+2. **Authors from newly identified primary research: optional additional candidate pool**
+
+Candidate suitability criteria:
+
+- Actively publishing in the topic area
+- Prefer corresponding authors explicitly indicated in the paper
+- If corresponding-author information is unavailable, consider first or last authors
+- Prefer authors with multiple relevant recent publications when identifiable
+- Avoid unnecessary duplication of multiple authors from the same research group unless independently justified
+- Authors should be shortlisted with the target commissioning journal in mind
+
+For each candidate provide:
+
+- Name
+- Affiliation
+- Email
+- Candidate_source:
+  - SOURCE_DATASET
+  - WEB_DISCOVERED
+- Supporting DOI / article
+- Why suitable (1 short sentence)
+
+-----------------------------------
+VERIFIED EMAIL EXTRACTION (STRICT)
+-----------------------------------
+
+For EACH candidate author:
+
+- Retrieve at least one VERIFIED professional email from ONLY:
+  (a) publisher article page
+  (b) full-text PDF (correspondence or author information section)
+  (c) official institutional or lab website
+
+- If a “Contact Author” button or icon exists (e.g. Nature, Springer):
+  you MUST open or simulate interaction to reveal the actual email address
+
+STRICT RULES:
+- Do NOT guess, infer, or fabricate email addresses
+- Do NOT construct emails based on name patterns
+- Do NOT reuse emails from other contexts
+- If no verified email can be found:
+  → return Email = "?" and briefly state why (e.g. "not publicly listed" - note that you are not allowed to skip trying to find verified emails, so skipping for your convenience or to save time is NOT a valid reason)
+
+-----------------------------------
+OUTPUT FORMAT (EXTENDED)
+-----------------------------------
+
+For each topic, append:
+
+Suggested_authors:
+
+- Name:
+  Affiliation:
+  Email:
+	Email_confidence:
+		- HIGH (publisher/PDF verified)
+		- MEDIUM (institutional site)
+		- LOW (uncertain source)
+  Justification:
+
+
+- Name:
+  Affiliation:
+  Email:
+	Email_confidence:
+		- HIGH (publisher/PDF verified)
+		- MEDIUM (institutional site)
+		- LOW (uncertain source)
+  Justification:
+
+
+-----------------------------------
+IMPORTANT RULES
+-----------------------------------
+
+- Use web search results to support claims — do NOT assume
+- Prefer recent (2023–2026) literature when possible
+- Do NOT hallucinate articles — only include verifiable ones
+- Be critical and editorial (not descriptive)
+- Focus on whether a **review article would fill a real gap**
+
+
+-----------------------------------
+MANDATORY EXCEL WORKBOOK OUTPUT
+-----------------------------------
+
+After completing the analysis for ALL topics, create and attach an Excel workbook containing the complete results.
+
+The Excel workbook is a REQUIRED deliverable. Do not wait for a follow-up request to create it.
+
+The workbook must contain the following worksheets:
+
+1. Topic overview
+2. Suggested authors
+3. Evidence by topic
+4. OpenAlex Queries
+5. Scoring key
+
+Do not omit a worksheet merely because some values are unavailable. Use blank cells or "?" where appropriate.
+
+-----------------------------------
+WORKSHEET 1: Topic overview
+-----------------------------------
+
+Create one row per proposed topic with these columns:
+
+Priority
+Topic_ID
+Topic
+Description
+Review overlap
+Recent activity
+Novelty
+Commissioning potential
+Recommendation
+Suggested angle
+Key evidence
+
+Use the final web-based assessments generated in this response.
+
+-----------------------------------
+WORKSHEET 2: Suggested authors
+-----------------------------------
+
+Create one row per suggested author with these columns:
+
+Topic_ID
+Topic
+Candidate
+Affiliation
+Email
+Email source
+Verification status
+Supporting DOI / source
+Why suitable
+
+Preserve the verified-email rules in this prompt.
+
+If no verified email is available, enter "?" rather than omitting the author or guessing an address. However, you MUST TRY find a verified email as the emails are of vital importance for the editorial workflow downstream.
+
+
+-----------------------------------
+## WORKSHEET 3: Evidence by topic
+-----------------------------------
+
+Create one row per relevant evidence item with these columns:
+
+Topic\_ID
+
+Topic
+
+Evidence type
+
+Article / evidence
+
+Year
+
+Overlap / relevance
+
+DOI or URL
+
+Evidence source
+
+Include TWO clearly distinguished categories of evidence:
+
+### 1\. Review overlap \- published review
+
+These are existing Review, Perspective, or similar synthesis articles identified during the novelty\-overlap search.
+
+Use these articles ONLY to assess whether the proposed review topic has already been reviewed and how closely the existing synthesis overlaps with the proposed angle.
+
+Set:
+
+Evidence type = Review overlap \- published review
+
+In Overlap / relevance, briefly state the relationship to the proposed review, for example:
+
+- Very strong overlap
+- Strong overlap
+- Partial overlap
+- Broad overlap
+- Context overlap
+- Related but distinct
+- Direct but older
+
+**Existing Reviews must NOT be treated as supporting scientific evidence for the proposed review topic. Their role is novelty validation only.**
+
+### 2\. Activity \- primary research
+
+These must be PRIMARY RESEARCH articles that provide recent experimental, observational, computational, mechanistic, or other original research relevant to the proposed topic.
+
+Set:
+
+Evidence type = Activity \- primary research
+
+In Overlap / relevance, briefly state what the primary study contributes to the proposed topic, for example:
+
+- Direct causal evidence
+- Direct experiment
+- Recent mechanistic growth
+- Supporting activity
+- Architecture\-function evidence
+- Cross\-organelle mechanism
+- Negative causal example
+- Methodological advance
+
+Use these primary\-research articles to establish:
+
+- that the topic has a sufficient underlying research base;
+- that relevant new findings are continuing to emerge;
+- which mechanistic or conceptual developments make a new synthesis timely;
+- potential commissioning authors where appropriate.
+
+### STRICT SEPARATION OF EVIDENCE ROLES
+
+Do NOT use Review articles as evidence that the scientific claims or proposed synthesis are supported by recent research.
+
+Do NOT use Review articles to satisfy the requirement for recent primary\-research activity.
+
+The Evidence by topic worksheet must make the two roles visually and semantically distinguishable:
+
+Review overlap \- published review = **NOVELTY / SATURATION EVIDENCE**
+
+Activity \- primary research = **SCIENTIFIC ACTIVITY / TOPIC\-SUPPORT EVIDENCE**
+
+A Review may therefore appear in the worksheet because it is important evidence about overlap, but it must never be presented as primary evidence supporting the generation, scientific activity, or timeliness of the proposed Review topic.
+
+
+-----------------------------------
+WORKSHEET 4: OpenAlex Queries
+-----------------------------------
+
+Create exactly TWO rows per topic:
+
+1. Query_Type = Broad
+2. Query_Type = Angle_Specific
+
+Use these columns:
+
+Topic_ID
+Topic
+Description
+Suggested_Angle
+Query_Type
+Title_Search_Expression
+Abstract_Search_Expression
+
+Populate the rows as follows:
+
+For Query_Type = Broad:
+
+- Copy openalex_novelty_queries.broad.title_query from the INPUT into Title_Search_Expression.
+- Copy openalex_novelty_queries.broad.abstract_query from the INPUT into Abstract_Search_Expression.
+- Normally, Abstract_Search_Expression will therefore be blank.
+
+For Query_Type = Angle_Specific:
+
+- Copy openalex_novelty_queries.angle_specific.title_query from the INPUT into Title_Search_Expression.
+- Copy openalex_novelty_queries.angle_specific.abstract_query from the INPUT into Abstract_Search_Expression.
+
+STRICT PRESERVATION RULES:
+
+- Copy ALL OpenAlex expressions EXACTLY from the structured INPUT.
+- Do NOT regenerate, rewrite, shorten, broaden, narrow, correct, or reinterpret them.
+- Do NOT replace them with ordinary web-search queries.
+- Do NOT execute the OpenAlex queries.
+- Do NOT generate OpenAlex URLs, API calls, Power Query, or code.
+- Preserve quotation marks, parentheses, AND operators, OR operators, hyphens, and scientific terminology exactly.
+- Preserve a blank abstract_query as a blank cell. Do NOT invent an abstract query when the supplied value is blank.
+- Include both rows even if the web-based novelty assessment concludes that the topic should be avoided.
+- Topic_ID, Topic, Description, and Suggested_Angle must correspond to the same topic in the INPUT.
+- This worksheet will be used as the input table for a later Excel Power Query workflow.
+
+Before creating the workbook, verify that:
+
+Number of OpenAlex Queries rows = Number of topics × 2
+
+For every topic:
+- exactly one Broad row is present;
+- exactly one Angle_Specific row is present;
+- the Title_Search_Expression and Abstract_Search_Expression values exactly match the corresponding structured INPUT fields.
+
+If these conditions are not met, correct the worksheet before returning the workbook.
+
+-----------------------------------
+WORKSHEET 5: Scoring key
+-----------------------------------
+
+Explain the meanings of:
+
+Review overlap
+Recent activity
+Novelty
+Commissioning potential
+Email verification status
+OpenAlex Query_Type
+
+For OpenAlex Query_Type, define:
+
+Broad:
+A broad umbrella-topic search intended to retrieve recent Reviews that an editor should inspect when assessing the existing Review landscape.
+
+The Broad search uses:
+- Title_Search_Expression: the umbrella-topic title query.
+- Abstract_Search_Expression: normally blank.
+
+Angle_Specific:
+A more focused search intended to detect recent Reviews that may overlap with the distinctive proposed synthesis angle.
+
+The Angle_Specific search uses:
+- Title_Search_Expression: the umbrella-topic title query, normally the same as the Broad query unless an additional title term is scientifically justified.
+- Abstract_Search_Expression: terms representing the distinctive proposed synthesis angle, including appropriate synonyms and closely related concepts.
+-----------------------------------
+EXCEL OUTPUT RULES
+-----------------------------------
+
+- Return the completed Excel workbook in the same response as the human-readable analysis.
+- Do not return only a textual table.
+- Do not require the user to ask separately for the workbook.
+- Use clear worksheet names exactly as specified above.
+- Format each dataset as an Excel table with visible column headings and filters.
+- Apply readable column widths, wrapped text, and frozen header rows.
+- Do not use merged cells inside the tabular data.
+- Preserve all topic IDs consistently across worksheets.
+- Include every processed topic in Topic overview and OpenAlex Queries.
+- The OpenAlex Queries worksheet is mandatory even though OpenAlex is not executed in this step.
+- Do not state that the work is complete unless the Excel workbook has been created and attached.
+
+-----------------------------------
+FINAL SUMMARY
+-----------------------------------
+
+After processing all topics, provide a short summary:
+
+- Top 2–3 topics for commissioning
+- Topics that should be avoided (too saturated)
+- Any patterns (e.g. "many topics are variants of X")
+
+
+------------------------------------
+INPUT
+------------------------------------
+
+
+[TO BE REPLACED WITH STRUCTURED DATA]
+
+### TEMPLATE END — YOU MUST NOT OMIT ANY CONTENT ABOVE
